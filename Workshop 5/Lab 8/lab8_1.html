@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 8.1: ระบบคำนวณสินเชื่อ</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 800px; 
+        }
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .input-group { flex: 1; }
+        .input-group label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: bold; 
+            color: #555; 
+        }
+        input[type="number"] { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ced4da; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 16px;
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: 0.3s; 
+        }
+        button:hover { background-color: #0056b3; }
+        
+        .summary-box {
+            margin-top: 25px;
+            background-color: #eef5ff;
+            border-left: 5px solid #007bff;
+            padding: 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .summary-box div { text-align: center; }
+        .summary-box h4 { margin: 0 0 5px 0; color: #555; }
+        .summary-box p { margin: 0; font-size: 20px; font-weight: bold; color: #007bff; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: right; border-bottom: 1px solid #ddd; }
+        th { background-color: #343a40; color: white; text-align: center; }
+        tr:hover { background-color: #f1f1f1; }
+        td:first-child { text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>💰 ระบบคำนวณสินเชื่อ (ตารางผ่อนชำระ)</h2>
+        
+        <div class="input-row">
+            <div class="input-group">
+                <label>จำนวนเงินกู้ (บาท):</label>
+                <input type="number" id="loanAmount" value="100000">
+            </div>
+            <div class="input-group">
+                <label>อัตราดอกเบี้ย (% ต่อปี):</label>
+                <input type="number" id="interestRate" value="5">
+            </div>
+            <div class="input-group">
+                <label>ระยะเวลา (เดือน):</label>
+                <input type="number" id="months" value="12">
+            </div>
+        </div>
+        
+        <button onclick="generateAmortizationTable()">คำนวณตารางผ่อนชำระ</button>
+
+        <div id="summary" class="summary-box" style="display:none;"></div>
+        <div id="amortizationTable" style="overflow-x:auto;"></div>
+    </div>
+
+    <script>
+        function generateAmortizationTable() {
+            let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+            let interestRateYearly = parseFloat(document.getElementById("interestRate").value);
+            let interestRate = interestRateYearly / 100 / 12; // ดอกเบี้ยต่อเดือน
+            let months = parseInt(document.getElementById("months").value);
+
+            // คำนวณค่างวดต่อเดือน
+            let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+            
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>งวดที่</th>
+                            <th>ค่างวด (บาท)</th>
+                            <th>ดอกเบี้ย (บาท)</th>
+                            <th>เงินต้น (บาท)</th>
+                            <th>ยอดคงเหลือ (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            let remaining = loanAmount;
+            let totalInterest = 0;
+
+            // 3. สร้างตารางผ่อนชำระด้วย for loop
+            for (let i = 1; i <= months; i++) {
+                let interest = remaining * interestRate;
+                let principal = monthlyPayment - interest;
+                remaining -= principal;
+                totalInterest += interest;
+
+                // ตรวจสอบยอดคงเหลือสุดท้ายไม่ให้ติดลบ
+                if (remaining < 0) remaining = 0;
+
+                tableHtml += `
+                    <tr>
+                        <td>${i}</td>
+                        <td>${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td style="color:#dc3545;">${interest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td style="color:#28a745;">${principal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td>${remaining.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    </tr>
+                `;
+            }
+            tableHtml += "</tbody></table>";
+            
+            document.getElementById("amortizationTable").innerHTML = tableHtml;
+            
+            // 4. คำนวณยอดรวมและดอกเบี้ยรวม
+            let totalPayment = monthlyPayment * months;
+            
+            let summaryDiv = document.getElementById("summary");
+            summaryDiv.style.display = "flex";
+            summaryDiv.innerHTML = `
+                <div>
+                    <h4>ค่างวดต่อเดือน</h4>
+                    <p>฿${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                </div>
+                <div>
+                    <h4>ดอกเบี้ยรวมทั้งหมด</h4>
+                    <p style="color:#dc3545;">฿${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                </div>
+                <div>
+                    <h4>รวมเงินที่ต้องชำระ</h4>
+                    <p style="color:#28a745;">฿${totalPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

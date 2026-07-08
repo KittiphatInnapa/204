@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 7.1: ระบบจัดการข้อมูลนักเรียน</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 700px; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-top: 0; 
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover { background-color: #f1f1f1; }
+        .summary-card {
+            background-color: #eef5ff;
+            border-left: 5px solid #007bff;
+            padding: 15px 20px;
+            border-radius: 8px;
+        }
+        .summary-card h3 { margin-top: 0; color: #007bff; }
+        .summary-card p { margin: 5px 0; font-size: 16px; color: #333;}
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+        }
+        .grade-A { background-color: #28a745; }
+        .grade-B { background-color: #17a2b8; }
+        .grade-C { background-color: #ffc107; color: #333; }
+        .grade-D { background-color: #fd7e14; }
+        .grade-F { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🎓 ระบบจัดการข้อมูลนักเรียน</h2>
+        <div id="studentTable">
+            <!-- ตารางจะถูกสร้างที่นี่ -->
+        </div>
+        
+        <div class="summary-card">
+            <h3>🌟 สรุปนักเรียนดีเด่น (เกรด A)</h3>
+            <div id="gradeA"></div>
+        </div>
+    </div>
+
+    <script>
+        // 2. สร้าง Array Object นักเรียน
+        const students = [
+            { id: 1, name: "สมชาย ใจดี", scores: [85, 90, 88], grade: "A" },
+            { id: 2, name: "สมหญิง รักเรียน", scores: [75, 80, 78], grade: "B" },
+            { id: 3, name: "มานะ ขยันมาก", scores: [95, 92, 94], grade: "A" },
+            { id: 4, name: "ปิติ ร่าเริง", scores: [65, 70, 68], grade: "C" },
+            { id: 5, name: "ชูใจ น่ารัก", scores: [82, 85, 80], grade: "B" }
+        ];
+
+        function displayStudents() {
+            let tableHtml = "<table><thead><tr><th>ID</th><th>ชื่อ-สกุล</th><th>คะแนนเฉลี่ย</th><th>เกรด</th></tr></thead><tbody>";
+            
+            // 3. แสดงข้อมูลด้วย map()
+            students.map(student => {
+                // 4. คำนวณค่าเฉลี่ยด้วย reduce()
+                let avgScore = student.scores.reduce((a, b) => a + b, 0) / student.scores.length;
+                
+                tableHtml += `
+                    <tr>
+                        <td>${student.id}</td>
+                        <td style="text-align: left;">${student.name}</td>
+                        <td>${avgScore.toFixed(2)}</td>
+                        <td><span class="badge grade-${student.grade}">${student.grade}</span></td>
+                    </tr>
+                `;
+            });
+            tableHtml += "</tbody></table>";
+            document.getElementById("studentTable").innerHTML = tableHtml;
+
+            // 4. หาคนที่ได้เกรด A ด้วย filter()
+            let gradeA_students = students.filter(s => s.grade === "A");
+            
+            // แสดงผลรายชื่อคนที่ได้เกรด A
+            let namesA = gradeA_students.map(s => s.name).join(", ");
+            document.getElementById("gradeA").innerHTML = `<p>นักเรียนที่ได้เกรด A ได้แก่: <strong>${namesA}</strong></p>`;
+        }
+
+        // เรียกใช้งานฟังก์ชันเมื่อเปิดหน้าเว็บ
+        displayStudents();
+    </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.2b: ตะกร้าสินค้า (sessionStorage)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 2rem; background: #ecfdf5; color: #064e3b; display: flex; justify-content: center; margin: 0;}
+        .container { max-width: 700px; width: 100%; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #059669; margin-top: 0; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 1rem; text-align: right; border-bottom: 1px solid #d1fae5; }
+        th { background-color: #059669; color: white; }
+        th:first-child, td:first-child { text-align: left; }
+        
+        .total-row { font-weight: bold; font-size: 1.2rem; background: #f0fdf4; color: #064e3b; }
+        
+        .explanation { margin-top: 2rem; padding: 1.5rem; background: #fffbeb; border-left: 5px solid #d97706; border-radius: 8px; color: #92400e; }
+        .explanation h3 { margin-top: 0; color: #b45309; }
+        
+        .link-btn { color: #059669; display: inline-block; margin-top: 1rem; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ ตะกร้าสินค้าของคุณ</h1>
+        <p style="text-align: center; color: gray;">ข้อมูลดึงมาจาก <b>sessionStorage</b></p>
+        
+        <div id="cartDisplay">
+            <!-- ตารางจะมาโชว์ตรงนี้ผ่าน Javascript -->
+        </div>
+        
+        <a href="lab4.2a.html" class="link-btn">⬅️ กลับไปเลือกสินค้าเพิ่ม</a>
+
+        <!-- คำตอบข้อ 5. เปรียบเทียบ localStorage vs sessionStorage -->
+        <div class="explanation">
+            <h3>💡 เปรียบเทียบความแตกต่าง (คำตอบ Lab 4.2 ข้อ 5)</h3>
+            <p><strong>1. localStorage (Lab 4.1):</strong> เก็บข้อมูลได้อย่าง <u>ถาวร</u> ภายในเบราว์เซอร์ ข้อมูลจะไม่หายไปแม้จะปิดแท็บ หรือปิดโปรแกรมเบราว์เซอร์ (ต้องสั่ง clear หรือลบประวัติเท่านั้น) เหมาะสำหรับเก็บการตั้งค่า Theme หรือข้อมูลส่วนตัว</p>
+            <p><strong>2. sessionStorage (Lab 4.2):</strong> เก็บข้อมูล <u>ชั่วคราว</u> เฉพาะในแท็บ (Tab) นั้นๆ เท่านั้น หากเรา "ปิดแท็บ" หรือ "ปิดเบราว์เซอร์" ข้อมูลจะถูกลบทิ้งไปทันที เหมาะสำหรับตะกร้าสินค้าชั่วคราว หรือข้อมูลกรอกฟอร์มระหว่างหน้า</p>
+        </div>
+    </div>
+
+    <script>
+        function loadCart() {
+            // อ่านค่าจาก sessionStorage
+            const cartData = sessionStorage.getItem('cart');
+            const display = document.getElementById('cartDisplay');
+
+            if (cartData) {
+                // แปลง String กลับเป็น Object/Array
+                const cart = JSON.parse(cartData);
+                
+                if (cart.length === 0) {
+                    display.innerHTML = '<p style="text-align:center; padding: 2rem; background: #f9fafb; border-radius:8px;">ตะกร้าว่างเปล่า ไม่มีสินค้า</p>';
+                    return;
+                }
+
+                // สร้างตาราง
+                let html = `<table>
+                    <tr>
+                        <th>สินค้า</th>
+                        <th>ราคา/ชิ้น (บาท)</th>
+                        <th>จำนวน</th>
+                        <th>รวม (บาท)</th>
+                    </tr>`;
+                
+                let grandTotal = 0;
+
+                cart.forEach(item => {
+                    let total = item.price * item.qty; // คำนวณราคารวมต่อชิ้น
+                    grandTotal += total; // บวกรวมราคาสุทธิ
+                    
+                    html += `<tr>
+                        <td>${item.name}</td>
+                        <td>${item.price.toLocaleString('th-TH')}</td>
+                        <td>${item.qty}</td>
+                        <td>${total.toLocaleString('th-TH')}</td>
+                    </tr>`;
+                });
+
+                html += `<tr class="total-row">
+                    <td colspan="3" style="text-align: right;">ราคาสุทธิทั้งหมด</td>
+                    <td>${grandTotal.toLocaleString('th-TH')} ฿</td>
+                </tr></table>`;
+
+                display.innerHTML = html;
+            } else {
+                display.innerHTML = '<p style="text-align:center; color:red; font-weight:bold;">ไม่พบข้อมูลตะกร้าใน sessionStorage</p>';
+            }
+        }
+
+        loadCart();
+    </script>
+</body>
+</html>

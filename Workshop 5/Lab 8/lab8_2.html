@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 8.2: ระบบขายสินค้า</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 800px; 
+        }
+        h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 25px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: right; border-bottom: 1px solid #ddd; }
+        th { background-color: #343a40; color: white; text-align: center; }
+        td:nth-child(2) { text-align: left; font-weight: bold; color: #444; }
+        tr:hover { background-color: #f9f9f9; }
+        
+        tfoot tr td { border-bottom: none; padding: 8px 15px; }
+        tfoot tr.top-border td { border-top: 2px solid #333; padding-top: 15px; }
+        
+        .discount-text { color: #dc3545; }
+        .net-total-text { color: #28a745; font-size: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🛒 สรุปรายการสั่งซื้อสินค้า (ใบเสร็จรับเงิน)</h2>
+        <div id="tableContainer" style="overflow-x:auto;"></div>
+    </div>
+
+    <script>
+        // 1. สร้าง Array สินค้าอย่างน้อย 5 รายการ
+        const products = [
+            {name: "Mechanical Keyboard", price: 1200, qty: 2},
+            {name: "Wireless Mouse", price: 500, qty: 3},
+            {name: "Gaming Monitor 144Hz", price: 4500, qty: 1},
+            {name: "Bluetooth Speaker", price: 1500, qty: 1},
+            {name: "Noise Cancelling Headphones", price: 800, qty: 2}
+        ];
+
+        function renderInvoice() {
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">ลำดับ</th>
+                            <th style="width: 40%; text-align: left;">ชื่อสินค้า</th>
+                            <th style="width: 20%;">ราคา/ชิ้น (บาท)</th>
+                            <th style="width: 10%;">จำนวน</th>
+                            <th style="width: 20%;">รวม (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            let subTotal = 0;
+
+            // 2. ใช้ for loop สร้างตารางจาก Array
+            for (let i = 0; i < products.length; i++) {
+                let itemTotal = products[i].price * products[i].qty;
+                subTotal += itemTotal;
+                
+                html += `
+                    <tr>
+                        <td style="text-align: center;">${i + 1}</td>
+                        <td>${products[i].name}</td>
+                        <td>${products[i].price.toLocaleString()}</td>
+                        <td style="text-align: center;">${products[i].qty}</td>
+                        <td>${itemTotal.toLocaleString()}</td>
+                    </tr>
+                `;
+            }
+
+            // 5. คำนวณราคารวม ส่วนลด และ VAT 7%
+            let discount = 0;
+            let discountRateText = "";
+            
+            // เงื่อนไขส่วนลด
+            if (subTotal >= 10000) {
+                discount = subTotal * 0.10;
+                discountRateText = "(ส่วนลด 10%)";
+            } else if (subTotal >= 5000) {
+                discount = subTotal * 0.05;
+                discountRateText = "(ส่วนลด 5%)";
+            }
+
+            let afterDiscount = subTotal - discount;
+            let vat = afterDiscount * 0.07;
+            let netTotal = afterDiscount + vat;
+
+            // 6. แสดงผลสรุปในตาราง
+            html += `
+                    </tbody>
+                    <tfoot>
+                        <tr class="top-border">
+                            <td colspan="4"><strong>ยอดรวมก่อนส่วนลด:</strong></td>
+                            <td><strong>฿${subTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                        </tr>
+            `;
+
+            if (discount > 0) {
+                html += `
+                        <tr class="discount-text">
+                            <td colspan="4"><strong>${discountRateText}:</strong></td>
+                            <td><strong>-฿${discount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4"><strong>ยอดหลังหักส่วนลด:</strong></td>
+                            <td><strong>฿${afterDiscount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                        </tr>
+                `;
+            }
+
+            html += `
+                        <tr>
+                            <td colspan="4"><strong>ภาษีมูลค่าเพิ่ม (VAT 7%):</strong></td>
+                            <td><strong>฿${vat.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                        </tr>
+                        <tr class="net-total-text">
+                            <td colspan="4">ยอดสุทธิที่ต้องชำระ:</td>
+                            <td>฿${netTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+
+            document.getElementById('tableContainer').innerHTML = html;
+        }
+
+        renderInvoice();
+    </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.2a: เลือกสินค้า (sessionStorage)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 2rem; background: #ecfdf5; color: #064e3b; display: flex; justify-content: center; margin: 0;}
+        .container { max-width: 600px; width: 100%; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #059669; margin-top: 0; }
+        
+        .product { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border: 1px solid #d1fae5; border-radius: 8px; margin-bottom: 1rem; transition: 0.2s; }
+        .product:hover { background-color: #f0fdf4; border-color: #34d399; }
+        .prod-info { flex: 1; }
+        .prod-name { font-weight: bold; font-size: 1.1rem; }
+        .prod-price { color: #059669; }
+        
+        input[type="number"] { width: 70px; padding: 0.5rem; border: 1px solid #a7f3d0; border-radius: 6px; text-align: center; font-size: 1rem; }
+        
+        button { background: #059669; color: white; border: none; padding: 1rem; width: 100%; border-radius: 6px; margin-top: 1rem; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: 0.2s;}
+        button:hover { background: #047857; }
+        
+        .link-btn { color: #059669; display: block; text-align: center; margin-top: 1rem; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 เลือกซื้อสินค้า (4.2)</h1>
+        <p style="text-align: center; color: gray;">เก็บลงตะกร้าด้วย <b>sessionStorage</b></p>
+        
+        <form id="cartForm">
+            <div class="product">
+                <div class="prod-info">
+                    <div class="prod-name">👕 เสื้อยืดคอกลม</div>
+                    <div class="prod-price">ราคา: 199 บาท</div>
+                </div>
+                <div>
+                    <label>จำนวน: </label>
+                    <input type="number" id="qty1" min="0" value="0" data-name="เสื้อยืดคอกลม" data-price="199">
+                </div>
+            </div>
+            
+            <div class="product">
+                <div class="prod-info">
+                    <div class="prod-name">👖 กางเกงยีนส์</div>
+                    <div class="prod-price">ราคา: 590 บาท</div>
+                </div>
+                <div>
+                    <label>จำนวน: </label>
+                    <input type="number" id="qty2" min="0" value="0" data-name="กางเกงยีนส์" data-price="590">
+                </div>
+            </div>
+            
+            <div class="product">
+                <div class="prod-info">
+                    <div class="prod-name">👟 รองเท้าผ้าใบ</div>
+                    <div class="prod-price">ราคา: 1,200 บาท</div>
+                </div>
+                <div>
+                    <label>จำนวน: </label>
+                    <input type="number" id="qty3" min="0" value="0" data-name="รองเท้าผ้าใบ" data-price="1200">
+                </div>
+            </div>
+            
+            <button type="submit">🛍️ เพิ่มลงตะกร้า (Save to sessionStorage)</button>
+        </form>
+        <a href="lab4.2b.html" class="link-btn">➡️ ดูตะกร้าสินค้าทั้งหมด (Lab 4.2b)</a>
+    </div>
+
+    <script>
+        document.getElementById('cartForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const inputs = document.querySelectorAll('input[type="number"]');
+            let cart = []; // สร้างอาร์เรย์เก็บสินค้า
+            
+            // วนลูปเก็บข้อมูลเฉพาะสินค้าที่จำนวน > 0
+            inputs.forEach(input => {
+                const qty = parseInt(input.value);
+                if (qty > 0) {
+                    cart.push({
+                        name: input.getAttribute('data-name'),
+                        price: parseFloat(input.getAttribute('data-price')),
+                        qty: qty
+                    });
+                }
+            });
+
+            // บันทึกลง sessionStorage (ต้องแปลง Object เป็น String ด้วย JSON.stringify ก่อน)
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            
+            alert('✅ เพิ่มสินค้าลงตะกร้าชั่วคราว (sessionStorage) เรียบร้อยแล้ว!');
+            window.location.href = 'lab4.2b.html'; // พาไปหน้า 2b
+        });
+    </script>
+</body>
+</html>

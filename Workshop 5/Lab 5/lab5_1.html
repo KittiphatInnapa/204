@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 5.1: ระบบคำนวณราคาสินค้า</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 450px; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-top: 0; 
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .product { 
+            margin-bottom: 12px; 
+            padding: 12px 15px; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 8px; 
+            transition: all 0.3s ease; 
+            background: #fafafa;
+        }
+        .product:hover { 
+            background: #f0f4f8; 
+            border-color: #007bff;
+        }
+        .product label { 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            width: 100%; 
+            font-size: 16px;
+            color: #444;
+        }
+        .product input[type="checkbox"] {
+            margin-right: 15px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background 0.3s; 
+            margin-top: 15px; 
+        }
+        button:hover { background-color: #0056b3; }
+        #result { 
+            margin-top: 25px; 
+            padding: 20px; 
+            background-color: #f8f9fa; 
+            border-left: 5px solid #007bff;
+            border-radius: 5px; 
+            font-size: 16px; 
+            line-height: 1.8;
+            color: #333;
+        }
+        .discount { color: #dc3545; font-weight: bold; }
+        .net-total { color: #28a745; font-size: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🛍️ ระบบคำนวณราคาสินค้า</h2>
+        <div id="product-list">
+            <!-- รายการสินค้าจะถูกสร้างด้วย JavaScript -->
+        </div>
+        
+        <button onclick="calculateTotal()">คำนวณราคา</button>
+        <div id="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        // 2. แสดงรายการสินค้าพร้อมราคา ใช้ Array/Object
+        const products = [
+            { id: 1, name: "เสื้อยืด", price: 200 },
+            { id: 2, name: "กางเกงยีนส์", price: 600 },
+            { id: 3, name: "รองเท้าผ้าใบ", price: 800 },
+            { id: 4, name: "หมวก", price: 150 }
+        ];
+
+        // นำข้อมูล Array มาสร้างเป็น Checkbox
+        const productListDiv = document.getElementById('product-list');
+        products.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'product';
+            // 3. เพิ่ม Checkbox เลือกสินค้า
+            div.innerHTML = `<label><input type="checkbox" class="product-checkbox" value="${p.price}"> ${p.name} - ${p.price} บาท</label>`;
+            productListDiv.appendChild(div);
+        });
+
+        function calculateTotal() {
+            // ดึง Checkbox ทั้งหมดที่ถูกติ๊กเลือก
+            const checkboxes = document.querySelectorAll('.product-checkbox:checked');
+            let total = 0;
+            
+            // 4. คำนวณราคารวมของสินค้าที่เลือก
+            checkboxes.forEach(cb => {
+                total += parseFloat(cb.value);
+            });
+
+            // 5. เพิ่มเงื่อนไขส่วนลด (ถ้ามากกว่า 500 ลด 10%, >1000 ลด 15%)
+            let discount = 0;
+            let discountRate = "0%";
+
+            if (total > 1000) {
+                discount = total * 0.15;
+                discountRate = "15%";
+            } else if (total > 500) {
+                discount = total * 0.10;
+                discountRate = "10%";
+            }
+
+            const netTotal = total - discount;
+
+            // แสดงผลลัพธ์
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            let resultHTML = `ราคาสินค้ารวม: <strong>${total.toLocaleString()}</strong> บาท<br>`;
+            if (discount > 0) {
+                resultHTML += `<span class="discount">ส่วนลดโปรโมชั่น (${discountRate}): -${discount.toLocaleString()} บาท</span><br>`;
+            }
+            resultHTML += `<hr style="border-top: 1px dashed #ccc; my-2">`;
+            resultHTML += `<span class="net-total">ยอดสุทธิที่ต้องชำระ: ${netTotal.toLocaleString()} บาท</span>`;
+            
+            resultDiv.innerHTML = resultHTML;
+        }
+    </script>
+</body>
+</html>

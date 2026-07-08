@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 7.2: ระบบนำเข้า/ส่งออกข้อมูล JSON</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 700px; 
+        }
+        h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 25px; }
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-export { background-color: #28a745; color: white; }
+        .btn-export:hover { background-color: #218838; }
+        
+        /* สไตล์สำหรับปุ่ม Upload ไฟล์ */
+        .upload-wrapper { position: relative; overflow: hidden; display: inline-block; }
+        .btn-import { background-color: #17a2b8; color: white; }
+        .btn-import:hover { background-color: #138496; }
+        .upload-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid #ddd; }
+        th { background-color: #343a40; color: white; }
+        tr:hover { background-color: #f8f9fa; }
+        
+        .summary-box {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: #856404;
+        }
+        .summary-box h4 { margin-top: 0; margin-bottom: 10px; }
+        .summary-box p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📦 ระบบนำเข้า/ส่งออกข้อมูลสินค้า (JSON)</h2>
+        
+        <!-- 8. สร้างปุ่ม Export/Import ข้อมูล -->
+        <div class="actions">
+            <button class="btn-export" onclick="exportJSON()">⬇️ ส่งออกไฟล์ (Export JSON)</button>
+            <div class="upload-wrapper">
+                <button class="btn-import">⬆️ นำเข้าไฟล์ (Import JSON)</button>
+                <input type="file" id="fileInput" accept=".json" onchange="importJSON(event)" />
+            </div>
+        </div>
+
+        <div id="productDisplay"></div>
+        <div class="summary-box" id="summaryDisplay"></div>
+    </div>
+
+    <script>
+        // ข้อมูลเริ่มต้น
+        let products = [
+            { id: 1, name: "นาฬิกาข้อมือ Smartwatch", price: 3500 },
+            { id: 2, name: "กระเป๋าเป้สะพายหลัง", price: 1200 },
+            { id: 3, name: "รองเท้าวิ่ง", price: 2800 },
+            { id: 4, name: "หมวกแก๊ป", price: 350 },
+            { id: 5, name: "หูฟังไร้สาย", price: 1500 }
+        ];
+
+        function renderData() {
+            let tableHtml = "<table><thead><tr><th>ID</th><th>ชื่อสินค้า</th><th>ราคา (บาท)</th></tr></thead><tbody>";
+            
+            // 4. ใช้งาน forEach() เพื่อสร้างแถวในตาราง
+            products.forEach(p => {
+                tableHtml += `<tr><td>${p.id}</td><td style="text-align: left;">${p.name}</td><td>฿${p.price.toLocaleString()}</td></tr>`;
+            });
+            tableHtml += "</tbody></table>";
+            document.getElementById("productDisplay").innerHTML = tableHtml;
+
+            // 5. ใช้งาน map() ดึงมาเฉพาะชื่อสินค้า
+            const productNames = products.map(p => p.name);
+
+            // 6. ใช้งาน filter() หาสินค้าที่ราคาแพงกว่า 1500
+            const expensiveProducts = products.filter(p => p.price > 1500);
+
+            // 7. ใช้งาน reduce() รวมมูลค่าสินค้าทั้งหมด
+            const totalPrice = products.reduce((sum, item) => sum + item.price, 0);
+
+            // แสดงผลสรุป
+            document.getElementById("summaryDisplay").innerHTML = `
+                <h4>📊 สรุปข้อมูล:</h4>
+                <p><strong>รายการสินค้า:</strong> ${productNames.join(', ')}</p>
+                <p><strong>สินค้าพรีเมียม (ราคา > 1,500):</strong> จำนวน ${expensiveProducts.length} รายการ</p>
+                <p><strong>มูลค่ารวมทั้งหมด:</strong> ฿${totalPrice.toLocaleString()}</p>
+            `;
+        }
+
+        // เรียกแสดงผลครั้งแรก
+        renderData();
+
+        // ฟังก์ชัน Export JSON
+        function exportJSON() {
+            // 2. แปลง Object เป็น JSON string
+            const jsonString = JSON.stringify(products, null, 2);
+            
+            // สร้างไฟล์เพื่อดาวน์โหลด
+            const blob = new Blob([jsonString], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'products_data.json';
+            document.body.appendChild(a);
+            a.click(); // จำลองการกดปุ่มโหลด
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ฟังก์ชัน Import JSON
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonString = e.target.result;
+                    // 3. แปลง JSON string เป็น Object
+                    const importedData = JSON.parse(jsonString);
+                    
+                    if (Array.isArray(importedData)) {
+                        products = importedData; // แทนที่ข้อมูลเดิม
+                        renderData(); // รีเฟรชหน้าจอ
+                        alert("✅ นำเข้าข้อมูลสำเร็จ!");
+                    } else {
+                        alert("❌ รูปแบบไฟล์ JSON ไม่ถูกต้อง (ข้อมูลต้องเป็น Array)");
+                    }
+                } catch (error) {
+                    alert("❌ เกิดข้อผิดพลาดในการอ่านไฟล์ JSON: " + error.message);
+                }
+            };
+            reader.readAsText(file); // อ่านไฟล์เป็น Text
+            
+            // ล้างค่า input file เพื่อให้เลือกไฟล์เดิมซ้ำได้ในครั้งถัดไป
+            event.target.value = '';
+        }
+    </script>
+</body>
+</html>

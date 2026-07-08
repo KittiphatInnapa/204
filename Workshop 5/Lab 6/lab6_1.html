@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 6.1: ระบบแปลงหน่วย</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 450px; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-top: 0; 
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            color: #555; 
+            font-weight: bold; 
+            font-size: 15px;
+        }
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ced4da; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 16px; 
+            background-color: #fff;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #007bff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background 0.3s; 
+            margin-top: 10px;
+        }
+        button:hover { background-color: #0056b3; }
+        #result { 
+            margin-top: 25px; 
+            padding: 20px; 
+            background-color: #eef5ff; 
+            border-left: 5px solid #007bff;
+            border-radius: 5px; 
+            font-size: 18px; 
+            line-height: 1.5;
+            color: #333;
+            text-align: center;
+        }
+        strong { color: #007bff; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔄 ระบบแปลงหน่วย</h2>
+        
+        <div class="input-group">
+            <label>ระบุตัวเลขที่ต้องการแปลง:</label>
+            <input type="number" id="inputValue" placeholder="กรอกตัวเลขที่นี่">
+        </div>
+
+        <div class="input-group">
+            <label>เลือกประเภทการแปลง:</label>
+            <select id="convertType">
+                <option value="">-- กรุณาเลือกประเภท --</option>
+                <option value="kgToLb">กิโลกรัม (kg) ➡️ ปอนด์ (lbs)</option>
+                <option value="cToF">เซลเซียส (°C) ➡️ ฟาเรนไฮต์ (°F)</option>
+                <option value="kmToMile">กิโลเมตร (km) ➡️ ไมล์ (mile)</option>
+            </select>
+        </div>
+
+        <button onclick="convert()">แปลงค่า</button>
+        <div id="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        function convert() {
+            let type = document.getElementById("convertType").value;
+            let value = parseFloat(document.getElementById("inputValue").value);
+            let resultDiv = document.getElementById("result");
+            
+            resultDiv.style.display = 'block';
+
+            if (isNaN(value)) {
+                resultDiv.innerHTML = `<span style="color: red;">กรุณากรอกตัวเลขให้ถูกต้อง</span>`;
+                resultDiv.style.borderLeftColor = 'red';
+                resultDiv.style.backgroundColor = '#fff0f0';
+                return;
+            }
+            
+            resultDiv.style.borderLeftColor = '#007bff';
+            resultDiv.style.backgroundColor = '#eef5ff';
+
+            let result = 0;
+
+            // ใช้ switch-case ในการเลือกสูตร
+            switch(type) {
+                case "kgToLb":
+                    result = value * 2.20462;
+                    resultDiv.innerHTML = `<strong>${value}</strong> กิโลกรัม<br>⬇️<br><strong>${result.toFixed(2)}</strong> ปอนด์`;
+                    break;
+                case "cToF":
+                    result = (value * 9/5) + 32;
+                    resultDiv.innerHTML = `<strong>${value}</strong> องศาเซลเซียส<br>⬇️<br><strong>${result.toFixed(2)}</strong> องศาฟาเรนไฮต์`;
+                    break;
+                case "kmToMile":
+                    result = value * 0.621371;
+                    resultDiv.innerHTML = `<strong>${value}</strong> กิโลเมตร<br>⬇️<br><strong>${result.toFixed(2)}</strong> ไมล์`;
+                    break;
+                default:
+                    resultDiv.innerHTML = `<span style="color: orange;">กรุณาเลือกประเภทการแปลง</span>`;
+                    resultDiv.style.borderLeftColor = 'orange';
+                    resultDiv.style.backgroundColor = '#fffcf0';
+            }
+        }
+    </script>
+</body>
+</html>

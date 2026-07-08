@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>demo</title>
+</head>
+<body>
+    
+    <h2>ผลลัพธ์ข้อมูล:</h2>
+    <div id="output"></div>
+
+    <h2>ผลการแปลงชนิดข้อมูล:</h2>
+    <div id="conversion-output"></div>
+
+    <script>
+
+        let studentName = "plam";
+        let studentAge = 20;
+        let isGraduate = false;
+        let scores = [85, 90, 78];
+        let student = {id: "67122549", name: "plam", grade: "A"};
+
+      
+        console.log("Name:", studentName, "type:", typeof studentName);
+        console.log("Age:", studentAge, "type:", typeof studentAge);
+        console.log("isGraduate:", isGraduate, "type:", typeof isGraduate);
+
+        
+        document.getElementById("output").innerHTML = `
+            Name: ${studentName}<br>
+            Age: ${studentAge}<br>
+            Average Grade: ${(scores.reduce((a, b) => a + b) / scores.length).toFixed(2)}
+        `;
+
+        let strNumber = "150";
+        let strFloat = "3.14";
+        let originalNum = 2026;
+
+        let convertedInt = parseInt(strNumber);
+        let convertedFloat = parseFloat(strFloat);
+        let convertedString = String(originalNum);
+
+        document.getElementById("conversion-output").innerHTML = `
+            parseInt("150") ได้ผลลัพธ์เป็น: ${convertedInt} (ชนิดข้อมูล: ${typeof convertedInt})<br>
+            parseFloat("3.14") ได้ผลลัพธ์เป็น: ${convertedFloat} (ชนิดข้อมูล: ${typeof convertedFloat})<br>
+            String(2026) ได้ผลลัพธ์เป็น: "${convertedString}" (ชนิดข้อมูล: ${typeof convertedString})
+        `;
+    </script>
+</body>
+</html>

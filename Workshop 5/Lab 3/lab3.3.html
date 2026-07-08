@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.3: คำนวณค่าไฟฟ้า</title>
+    <style>
+        /* Modern Design System - Amber (Electric) Theme */
+        :root {
+            --primary: #D97706; /* Amber 600 */
+            --primary-hover: #B45309; /* Amber 700 */
+            --bg-color: #FFFBEB; /* Amber 50 */
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #FDE68A; /* Amber 200 */
+            --error: #DC2626;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 0.85rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+        }
+        .error-msg {
+            color: var(--error);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 500;
+        }
+        .helper-text {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            font-weight: bold;
+        }
+        .row-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .row-group .form-group {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 1rem;
+        }
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .result-container {
+            margin-top: 2.5rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bill-card {
+            background: #FAFAFA;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .bill-card h4 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.3rem;
+            text-align: center;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+            font-size: 1.05rem;
+        }
+        .bill-row.total-line {
+            border-top: 2px dashed var(--border);
+            padding-top: 1rem;
+            margin-top: 1rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ คำนวณค่าไฟฟ้า (Lab 3.3)</h1>
+        <form id="elecForm">
+            <div class="row-group">
+                <!-- ขั้นตอน 2: รับเลขหน่วยไฟก่อนหน้าและปัจจุบัน -->
+                <div class="form-group">
+                    <label for="prevUnit">เลขมิเตอร์เดือนก่อน (หน่วย)</label>
+                    <input type="number" id="prevUnit" required min="0" step="1" placeholder="เช่น 1500">
+                </div>
+                <div class="form-group">
+                    <label for="currentUnit">เลขมิเตอร์เดือนนี้ (หน่วย)</label>
+                    <input type="number" id="currentUnit" required min="0" step="1" placeholder="เช่น 1750">
+                    <div class="error-msg" id="unitError">❌ เลขมิเตอร์เดือนนี้ต้องมากกว่าหรือเท่ากับเดือนก่อน</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <!-- คำนวณหน่วยที่ใช้อัตโนมัติ -->
+                <div class="helper-text" id="usedUnitText">💡 จำนวนหน่วยไฟฟ้าที่ใช้: 0 หน่วย</div>
+            </div>
+
+            <!-- ขั้นตอน 4: รับค่า Ft (0.5-1 บาท/หน่วย) -->
+            <div class="form-group">
+                <label for="ftRate">อัตราค่า Ft (บาท/หน่วย)</label>
+                <input type="number" id="ftRate" required min="0" step="0.01" value="0.65" placeholder="ประมาณ 0.5 - 1.0">
+            </div>
+
+            <button type="submit">คำนวณค่าไฟฟ้า</button>
+        </form>
+
+        <div class="result-container" id="resultContainer">
+            <!-- ขั้นตอน 5: แสดงรายละเอียดการคำนวณ (แยกเป็นค่าพลังงาน, ค่า Ft, ภาษี, รวม) -->
+            <div class="bill-card" id="result">
+                <!-- Javascript จะสร้าง HTML สลิปบิลจำลองใส่ตรงนี้ -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const prevUnitInput = document.getElementById('prevUnit');
+        const currentUnitInput = document.getElementById('currentUnit');
+        const ftRateInput = document.getElementById('ftRate');
+        const elecForm = document.getElementById('elecForm');
+        
+        const usedUnitText = document.getElementById('usedUnitText');
+        const unitError = document.getElementById('unitError');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultDiv = document.getElementById('result');
+
+        // ฟังก์ชันคำนวณหน่วยที่ใช้อัตโนมัติเมื่อพิมพ์
+        function updateUsedUnit() {
+            const prev = parseFloat(prevUnitInput.value) || 0;
+            const current = parseFloat(currentUnitInput.value) || 0;
+            const used = current - prev;
+            
+            if (used < 0 && currentUnitInput.value !== "") {
+                unitError.style.display = 'block';
+                currentUnitInput.style.borderColor = 'var(--error)';
+                usedUnitText.textContent = `💡 จำนวนหน่วยไฟฟ้าที่ใช้: 0 หน่วย`;
+            } else {
+                unitError.style.display = 'none';
+                currentUnitInput.style.borderColor = '#FDE68A';
+                usedUnitText.textContent = `💡 จำนวนหน่วยไฟฟ้าที่ใช้: ${used > 0 ? used : 0} หน่วย`;
+            }
+        }
+
+        prevUnitInput.addEventListener('input', updateUsedUnit);
+        currentUnitInput.addEventListener('input', updateUsedUnit);
+
+        elecForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            let prevUnit = parseFloat(prevUnitInput.value);
+            let currentUnit = parseFloat(currentUnitInput.value);
+            
+            // ขั้นตอน 2: คำนวณหน่วยที่ใช้
+            let usedUnit = currentUnit - prevUnit;
+
+            if (usedUnit < 0) {
+                alert("เลขมิเตอร์เดือนปัจจุบัน ต้องไม่น้อยกว่าเดือนก่อนหน้าครับ");
+                return;
+            }
+
+            let ftRate = parseFloat(ftRateInput.value);
+            let energyCost = 0;
+
+            // ขั้นตอน 3: คำนวณค่าพลังงานตามอัตราก้าวหน้า (0-150, 151-400, 401+)
+            if (usedUnit <= 150) {
+                energyCost = usedUnit * 3.25;
+            } else if (usedUnit <= 400) {
+                energyCost = (150 * 3.25) + ((usedUnit - 150) * 4.22);
+            } else {
+                energyCost = (150 * 3.25) + (250 * 4.22) + ((usedUnit - 400) * 4.42);
+            }
+
+            // ขั้นตอน 4: คำนวณค่า Ft และ ภาษีมูลค่าเพิ่ม 7%
+            let ftCost = usedUnit * ftRate;
+            let totalBeforeVat = energyCost + ftCost;
+            let vat = totalBeforeVat * 0.07;
+            let total = totalBeforeVat + vat;
+
+            // ขั้นตอน 5: แสดงผลในรูปแบบใบแจ้งหนี้
+            resultDiv.innerHTML = `
+                <h4>🧾 ใบแจ้งหนี้ค่าไฟฟ้า</h4>
+                <div class="bill-row">
+                    <span>จำนวนหน่วยที่ใช้</span>
+                    <span>${usedUnit} หน่วย</span>
+                </div>
+                <div class="bill-row">
+                    <span>ค่าพลังงานไฟฟ้า (ตามอัตราก้าวหน้า)</span>
+                    <span>${energyCost.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท</span>
+                </div>
+                <div class="bill-row">
+                    <span>ค่า Ft (${ftRate} บาท/หน่วย)</span>
+                    <span>${ftCost.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท</span>
+                </div>
+                <div class="bill-row">
+                    <span>รวมเป็นเงิน (ก่อน VAT)</span>
+                    <span>${totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท</span>
+                </div>
+                <div class="bill-row">
+                    <span>ภาษีมูลค่าเพิ่ม (VAT 7%)</span>
+                    <span>${vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท</span>
+                </div>
+                <div class="bill-row total-line">
+                    <span>ยอดชำระรวมทั้งสิ้น</span>
+                    <span>${total.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท</span>
+                </div>
+            `;
+            
+            resultContainer.style.display = 'block';
+        });
+    </script>
+</body>
+</html>

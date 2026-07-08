@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.1: คำนวณสินเชื่อบ้าน</title>
+    <style>
+        /* Modern Design System */
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --error: #EF4444;
+            --border: #E5E7EB;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 0.85rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .error-msg {
+            color: var(--error);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 500;
+        }
+        .helper-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+        .row-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .row-group .form-group {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 1rem;
+        }
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .result-container {
+            margin-top: 3rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .summary-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #312E81 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+        }
+        .summary-card h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        .summary-card .amount {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0;
+        }
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: #F9FAFB;
+            font-weight: 700;
+            color: var(--text-main);
+            position: sticky;
+            top: 0;
+            box-shadow: 0 1px 0 var(--border);
+        }
+        th:first-child, td:first-child {
+            text-align: center;
+        }
+        tbody tr:hover {
+            background-color: #F3F4F6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏡 คำนวณสินเชื่อบ้าน (Lab 3.1)</h1>
+        <form id="loanForm">
+            <!-- ขั้นตอน 2: รับค่าเงินเดือน Validation ถูกต้อง / คำนวณวงเงินกู้สูงสุด (200 เท่า) -->
+            <div class="form-group">
+                <label for="salary">เงินเดือน (บาท)</label>
+                <input type="number" id="salary" required min="1" step="1" placeholder="กรอกเงินเดือนของคุณ">
+                <div class="helper-text" id="maxLoanText">💡 วงเงินกู้สูงสุด (200 เท่าของเงินเดือน): 0 บาท</div>
+            </div>
+            
+            <!-- ขั้นตอน 3: รับจำนวนเงินกู้ Validation ถูกต้อง / ต้องไม่เกินวงเงินสูงสุด -->
+            <div class="form-group">
+                <label for="loanAmount">จำนวนเงินกู้ที่ต้องการ (บาท)</label>
+                <input type="number" id="loanAmount" required min="1" step="1" placeholder="กรอกจำนวนเงินกู้">
+                <div class="error-msg" id="loanAmountError">❌ จำนวนเงินกู้ต้องไม่เกินวงเงินสูงสุด</div>
+            </div>
+
+            <!-- ขั้นตอน 4: รับอัตราดอกเบี้ย (%) และระยะเวลา (ปี) / กำหนดค่าเริ่มต้น -->
+            <div class="row-group">
+                <div class="form-group">
+                    <label for="interestRate">อัตราดอกเบี้ยต่อปี (%)</label>
+                    <input type="number" id="interestRate" required min="0.1" step="0.1" value="5.0">
+                </div>
+                <div class="form-group">
+                    <label for="durationYears">ระยะเวลากู้ (ปี)</label>
+                    <input type="number" id="durationYears" required min="1" step="1" value="30">
+                </div>
+            </div>
+
+            <button type="submit">คำนวณค่างวดรายเดือน</button>
+        </form>
+
+        <div class="result-container" id="resultContainer">
+            <!-- ขั้นตอน 5: คำนวณค่างวดรายเดือนถูกต้อง / สูตร PMT -->
+            <div class="summary-card">
+                <h2>ค่างวดที่คุณต้องผ่อนชำระ (ต่อเดือน)</h2>
+                <div class="amount" id="monthlyPayment">0.00 ฿</div>
+            </div>
+
+            <!-- ขั้นตอน 6: แสดงผลลัพธ์และตารางผ่อนชำระถูกต้อง -->
+            <h3>📊 ตารางรายละเอียดการผ่อนชำระแต่ละงวด</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>งวดที่ (เดือน)</th>
+                            <th>เงินต้น (บาท)</th>
+                            <th>ดอกเบี้ย (บาท)</th>
+                            <th>ยอดคงเหลือ (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="amortizationTable">
+                        <!-- Javascript จะสร้างข้อมูลใส่ตรงนี้ -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const salaryInput = document.getElementById('salary');
+        const loanAmountInput = document.getElementById('loanAmount');
+        const interestRateInput = document.getElementById('interestRate');
+        const durationYearsInput = document.getElementById('durationYears');
+        const loanForm = document.getElementById('loanForm');
+        const maxLoanText = document.getElementById('maxLoanText');
+        const loanAmountError = document.getElementById('loanAmountError');
+        const resultContainer = document.getElementById('resultContainer');
+        const monthlyPaymentDisplay = document.getElementById('monthlyPayment');
+        const amortizationTable = document.getElementById('amortizationTable');
+
+        let maxLoan = 0;
+
+        // ฟังก์ชันคำนวณวงเงินกู้สูงสุด (200 เท่า) เมื่อพิมพ์เงินเดือน
+        salaryInput.addEventListener('input', function() {
+            const salary = parseFloat(this.value) || 0;
+            maxLoan = salary * 200;
+            maxLoanText.textContent = `💡 วงเงินกู้สูงสุด (200 เท่าของเงินเดือน): ${maxLoan.toLocaleString('th-TH')} บาท`;
+            validateLoanAmount();
+        });
+
+        // ฟังก์ชันตรวจสอบจำนวนเงินกู้ต้องไม่เกินวงเงินสูงสุด
+        loanAmountInput.addEventListener('input', validateLoanAmount);
+
+        function validateLoanAmount() {
+            const loanAmount = parseFloat(loanAmountInput.value) || 0;
+            if (loanAmount > maxLoan && maxLoan > 0) {
+                loanAmountInput.style.borderColor = 'var(--error)';
+                loanAmountError.style.display = 'block';
+                return false;
+            } else {
+                loanAmountInput.style.borderColor = '#E5E7EB';
+                loanAmountError.style.display = 'none';
+                return true;
+            }
+        }
+
+        loanForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // ตรวจสอบความถูกต้องก่อนคำนวณ
+            if (!validateLoanAmount()) {
+                alert('กรุณาระบุจำนวนเงินกู้ไม่เกินวงเงินสูงสุดที่กำหนดครับ');
+                loanAmountInput.focus();
+                return;
+            }
+
+            const principal = parseFloat(loanAmountInput.value);
+            const annualInterest = parseFloat(interestRateInput.value);
+            const years = parseInt(durationYearsInput.value);
+
+            // คำนวณตามสูตร PMT (Payment)
+            const r = (annualInterest / 100) / 12; // อัตราดอกเบี้ยต่อเดือน
+            const n = years * 12; // จำนวนงวดทั้งหมด (เดือน)
+            
+            // สูตร: PMT = (P * r * (1+r)^n) / ((1+r)^n - 1)
+            const pmt = (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            
+            monthlyPaymentDisplay.textContent = Math.round(pmt).toLocaleString('th-TH') + ' ฿';
+
+            // สร้างตารางผ่อนชำระ (Amortization Schedule)
+            amortizationTable.innerHTML = '';
+            let balance = principal;
+            let html = '';
+            
+            for (let month = 1; month <= n; month++) {
+                const interestPayment = balance * r;
+                let principalPayment = pmt - interestPayment;
+                
+                // ปรับเศษเดือนสุดท้ายให้พอดี
+                if (month === n) {
+                    principalPayment = balance;
+                }
+                
+                balance -= principalPayment;
+                if (balance < 0) balance = 0;
+
+                html += `
+                    <tr>
+                        <td>${month}</td>
+                        <td>${principalPayment.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td>${interestPayment.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td>${balance.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    </tr>
+                `;
+            }
+            amortizationTable.innerHTML = html;
+            resultContainer.style.display = 'block';
+        });
+    </script>
+</body>
+</html>

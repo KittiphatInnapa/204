@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.1b: แสดงข้อมูล (localStorage)</title>
+    <style>
+        :root { --bg: #f3f4f6; --text: #1f2937; --primary: #4F46E5; --card: #ffffff; --danger: #ef4444; }
+        body.dark-theme { --bg: #111827; --text: #f9fafb; --primary: #6366f1; --card: #1f2937; }
+        
+        body { background-color: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 2rem; transition: all 0.3s ease; display: flex; justify-content: center; }
+        .container { background-color: var(--card); padding: 2rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); width: 100%; max-width: 500px; }
+        h1 { color: var(--primary); text-align: center; margin-top: 0; }
+        
+        .data-box { background: rgba(128,128,128,0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .data-box p { margin: 0.5rem 0; font-size: 1.1rem; }
+        
+        button.danger { background-color: var(--danger); color: white; border: none; padding: 1rem; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; font-weight: bold; transition: 0.2s;}
+        button.danger:hover { filter: brightness(1.1); }
+        
+        .link-btn { display: block; text-align: center; margin-top: 1rem; color: var(--primary); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👤 ข้อมูลส่วนตัวของคุณ</h1>
+        <p style="text-align: center; color: gray;">ข้อมูลถูกดึงมาจาก <b>localStorage</b></p>
+        
+        <div id="dataDisplay" class="data-box">
+            <!-- Javascript จะดึงข้อมูลมาแสดงที่นี่ -->
+        </div>
+        
+        <!-- ปุ่มล้างข้อมูลตามโจทย์ข้อ 5 -->
+        <button id="clearBtn" class="danger">🗑️ ล้างข้อมูลและล้าง Theme (Clear localStorage)</button>
+        <a href="lab4.1a.html" class="link-btn">⬅️ กลับไปหน้ากรอกข้อมูล</a>
+    </div>
+
+    <script>
+        function loadData() {
+            // ดึงข้อมูลจาก localStorage
+            const name = localStorage.getItem('name');
+            const email = localStorage.getItem('email');
+            const phone = localStorage.getItem('phone');
+            const theme = localStorage.getItem('theme');
+
+            // เปลี่ยน Theme ตามที่บันทึก
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+
+            const display = document.getElementById('dataDisplay');
+            if (name || email || phone) {
+                display.innerHTML = `
+                    <p><strong>ชื่อ:</strong> ${name || '-'}</p>
+                    <p><strong>อีเมล:</strong> ${email || '-'}</p>
+                    <p><strong>เบอร์โทร:</strong> ${phone || '-'}</p>
+                    <p><strong>Theme:</strong> ${theme === 'dark' ? 'มืด (Dark)' : 'สว่าง (Light)'}</p>
+                `;
+            } else {
+                display.innerHTML = '<p style="color:var(--danger); text-align:center; font-weight:bold;">❌ ไม่พบข้อมูลใน localStorage</p>';
+            }
+        }
+
+        // กดปุ่มล้างข้อมูล
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            if(confirm('แน่ใจหรือไม่ที่จะล้างข้อมูล localStorage ทั้งหมด?')) {
+                localStorage.clear();
+                alert('🗑️ ล้างข้อมูลเรียบร้อยแล้ว หน้าต่างจะกลับสู่ค่าเริ่มต้น');
+                loadData(); // โหลดหน้าจอใหม่ให้โล่ง
+            }
+        });
+
+        // โหลดข้อมูลเมื่อเปิดหน้าเว็บ
+        loadData();
+    </script>
+</body>
+</html>

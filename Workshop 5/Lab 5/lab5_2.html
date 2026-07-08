@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 5.2: ระบบคำนวณค่าส่ง</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 450px; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-top: 0; 
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            color: #555; 
+            font-weight: bold; 
+            font-size: 15px;
+        }
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ced4da; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 16px; 
+            background-color: #fff;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #28a745;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background 0.3s; 
+            margin-top: 10px;
+        }
+        button:hover { background-color: #218838; }
+        #result { 
+            margin-top: 25px; 
+            padding: 20px; 
+            background-color: #f8f9fa; 
+            border-left: 5px solid #28a745;
+            border-radius: 5px; 
+            font-size: 16px; 
+            line-height: 1.8;
+            color: #333;
+        }
+        .free-shipping { color: #28a745; font-weight: bold; }
+        .net-total { color: #007bff; font-size: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📦 ระบบคำนวณค่าส่ง</h2>
+        
+        <div class="input-group">
+            <label>ราคาสินค้ารวม (บาท): </label>
+            <input type="number" id="productPrice" min="0" placeholder="ระบุราคาสินค้า">
+        </div>
+
+        <div class="input-group">
+            <label>รูปแบบการจัดส่ง: </label>
+            <!-- 2. สร้าง Dropdown รูปแบบการจัดส่ง -->
+            <select id="shippingMethod">
+                <option value="50">🚀 ด่วนพิเศษ (EMS) - 50 บาท</option>
+                <option value="30">🚚 ลงทะเบียน - 30 บาท</option>
+                <option value="15">🐌 ธรรมดา - 15 บาท</option>
+            </select>
+        </div>
+
+        <button onclick="calculateShipping()">คำนวณราคารวม</button>
+        <div id="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        function calculateShipping() {
+            const productPrice = parseFloat(document.getElementById('productPrice').value) || 0;
+            let shippingCost = parseFloat(document.getElementById('shippingMethod').value);
+            const shippingMethodText = document.getElementById('shippingMethod').options[document.getElementById('shippingMethod').selectedIndex].text.split(' -')[0];
+
+            // 4. เพิ่มเงื่อนไขพิเศษ ซื้อครบ 500 ค่าส่งฟรี
+            let isFreeShipping = false;
+            if (productPrice >= 500) {
+                shippingCost = 0;
+                isFreeShipping = true;
+            }
+
+            // 3. คำนวณราคารวม (ราคาสินค้า + ค่าส่ง)
+            const totalPrice = productPrice + shippingCost;
+
+            // แสดงผลลัพธ์
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            let resultHTML = `ราคาสินค้า: <strong>${productPrice.toLocaleString()}</strong> บาท<br>`;
+            
+            if (isFreeShipping) {
+                resultHTML += `ค่าจัดส่ง: <span class="free-shipping">ฟรี! (โปรโมชั่นซื้อครบ 500 บาท)</span><br>`;
+            } else {
+                resultHTML += `ค่าจัดส่ง: <strong>${shippingCost}</strong> บาท (${shippingMethodText})<br>`;
+            }
+            
+            resultHTML += `<hr style="border-top: 1px dashed #ccc; my-2">`;
+            resultHTML += `<span class="net-total">ยอดสุทธิที่ต้องชำระ: ${totalPrice.toLocaleString()} บาท</span>`;
+            
+            resultDiv.innerHTML = resultHTML;
+        }
+    </script>
+</body>
+</html>
